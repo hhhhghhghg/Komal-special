@@ -26,12 +26,18 @@ footer{text-align:center;padding:35px;color:#9e8390;font-size:.7rem}footer span{
 html{scroll-snap-type:y proximity;scroll-padding-top:64px}
 .photo-card{scroll-snap-align:center}
 .photo-wrap{opacity:.65;transform:translateY(14px) scale(.99);transition:opacity .75s ease,transform .85s cubic-bezier(.2,.75,.25,1)}
-.photo-card.visible .photo-wrap{opacity:1;transform:translateY(0) scale(1)}
+.photo-card.visible .photo-wrap{opacity:1;transform:translateY(0) scale(1);animation:photoFloat 6.8s ease-in-out infinite;will-change:translate,rotate}
+@keyframes photoFloat{
+  0%,100%{translate:0 0;rotate:0deg}
+  50%{translate:0 -9px;rotate:.35deg}
+}
+.photo-card:nth-of-type(2n) .photo-wrap{animation-duration:7.6s;animation-delay:-2.8s}
+.photo-card:nth-of-type(3n) .photo-wrap{animation-duration:8.2s;animation-delay:-4.1s}
 .btn{transition:transform .22s ease,box-shadow .22s ease,background-color .22s ease}
 .btn:hover{transform:translateY(-3px);box-shadow:0 8px 22px #0003}
 .btn:active{transform:translateY(0) scale(.98)}
 .btn:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
-@media(prefers-reduced-motion:reduce){html{scroll-snap-type:none}.photo-wrap,.btn{transition:none!important;transform:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-snap-type:none}.photo-wrap,.btn{transition:none!important;transform:none!important;animation:none!important;translate:none!important;rotate:none!important}}
 
 /* Cute floating details fill the desktop margins without competing with the photos */
 .photo-stage{width:min(1260px,100%);display:grid;grid-template-columns:minmax(105px,1fr) auto minmax(105px,1fr);align-items:center;justify-items:center;gap:clamp(18px,3.6vw,56px);margin:auto;position:relative}
