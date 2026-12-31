@@ -91,12 +91,45 @@ html{scroll-snap-type:y proximity;scroll-padding-top:64px}
 @media(max-width:600px){.love-screen{padding:7vh 5vw}.bloom{width:145vw;height:110vh}.bloom-petal{width:42vw;height:34vh}.love-message{padding:30px 16px 25px;border-radius:22px}.love-close{right:14px;top:14px}}
 @media(prefers-reduced-motion:reduce){.love-screen,.love-screen:before,.bloom-petal,.bloom-core,.love-message{transition:none!important}.love-screen:before{clip-path:circle(150vmax at 50% 50%)}.bloom-petal{opacity:.95;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-34%) scale(1)}.bloom-core{opacity:1;transform:translate(-50%,-50%) scale(1)}.love-message{opacity:1;transform:none}}
 
+
+/* First-visit music welcome gate */
+.music-gate{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;overflow:hidden;padding:28px;background:radial-gradient(ellipse at 50% 42%,#75405b 0%,#3a2038 48%,#170e19 100%);opacity:1;visibility:visible;transition:opacity .65s ease,visibility .65s ease}
+.music-gate.leaving{opacity:0;visibility:hidden;pointer-events:none}
+.music-gate:before,.music-gate:after{content:"";position:absolute;width:min(84vw,620px);aspect-ratio:1;border:1px solid #f6c6d52b;border-radius:50%;box-shadow:0 0 75px #e88da51b,inset 0 0 65px #e88da510;animation:gatePulse 5s ease-in-out infinite}
+.music-gate:after{width:min(64vw,460px);animation-delay:-2.5s}
+.music-gate-card{position:relative;z-index:2;width:min(520px,100%);padding:42px 26px 38px;text-align:center;border:1px solid #ffe5ed40;border-radius:28px;background:linear-gradient(145deg,#271522db,#3b2039d9);box-shadow:0 25px 85px #09050b80;backdrop-filter:blur(12px)}
+.music-gate-flower{font-size:clamp(3.4rem,12vw,5.7rem);line-height:1.2;display:block;margin:0 auto 14px;filter:drop-shadow(0 8px 20px #f09db866);animation:flowerSway 3.2s ease-in-out infinite}
+.music-gate-kicker{font-size:.7rem;letter-spacing:.2em;color:#f3d49d;margin-bottom:12px}
+.music-gate-title{font:clamp(2.5rem,8vw,4.7rem)/1.12 'Great Vibes',cursive;color:#ffe1e8;margin:0 0 12px}
+.music-gate-copy{font:1rem/1.85 'Noto Serif Gujarati',serif;color:#f2d8df;margin:0 auto 26px;max-width:390px}
+.music-gate-button{border:0;border-radius:40px;padding:15px 28px;background:linear-gradient(135deg,#ffd6df,#ee9eb4);color:#341a2b;font:700 .9rem 'Noto Sans Gujarati',sans-serif;cursor:pointer;box-shadow:0 10px 32px #ee9eb455;transition:transform .2s ease,box-shadow .2s ease}
+.music-gate-button:hover{transform:translateY(-3px);box-shadow:0 14px 38px #ee9eb477}
+.music-gate-button:focus-visible{outline:2px solid #ffe8b8;outline-offset:5px}
+.music-gate-button:disabled{opacity:.7;cursor:wait;transform:none}
+.music-gate-note{min-height:1.5em;margin-top:14px;color:#d7b6c4;font-size:.7rem}
+@keyframes gatePulse{0%,100%{transform:scale(.94);opacity:.5}50%{transform:scale(1.04);opacity:1}}
+@keyframes flowerSway{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(7deg) translateY(-8px)}}
+@media(max-width:600px){.music-gate-card{padding:35px 22px 30px}.music-gate-copy{font-size:.94rem}}
+@media(prefers-reduced-motion:reduce){.music-gate:before,.music-gate:after,.music-gate-flower{animation:none!important}.music-gate,.music-gate-button{transition:none!important}}
+
 </style>
 </head>
 <body>
-<audio id="backgroundMusic" autoplay="autoplay" preload="auto" loop playsinline style="display:none" aria-hidden="true">
+<audio id="backgroundMusic" preload="auto" loop playsinline style="display:none" aria-hidden="true">
   <source src="./tum-se-hi.mp3" type="audio/mpeg">
 </audio>
+
+<div class="music-gate" id="musicGate" role="dialog" aria-modal="true" aria-labelledby="musicGateTitle" aria-describedby="musicGateCopy">
+  <div class="music-gate-card">
+    <span class="music-gate-flower" aria-hidden="true">🌸</span>
+    <div class="music-gate-kicker">એક નાની સરપ્રાઇઝ · ફક્ત તારા માટે</div>
+    <h2 class="music-gate-title" id="musicGateTitle">Hey Komal… ❤️</h2>
+    <p class="music-gate-copy" id="musicGateCopy">આપણી વાર્તા શરૂ કરીએ? પહેલા આપણું ગીત સાથે સાંભળીએ…</p>
+    <button class="music-gate-button" id="startStory" type="button">Start our story ❤️</button>
+    <div class="music-gate-note" id="musicGateNote" aria-live="polite">♫ Tum Se Hi · just for you</div>
+  </div>
+</div>
+
 <nav class="top"><div class="logo">K ♡</div></nav>
 <header class="hero"><div class="halo"></div><div class="hero-inner"><div class="kicker">ફક્ત તારા માટે · ૨૦૨૭</div><h1>એ કોમલ… <span>જરા સાંભળ ને ❤️</span></h1><p>તારા માટે કંઈક બનાવ્યું છે. બહુ લાંબું ભાષણ નથી આપવાનો… બસ આપણી ૯ ગમતી પળો અને વચ્ચે થોડી મારી ફ્લર્ટિંગ 😌</p><div class="scrollhint">ધીમે ધીમે નીચે આવજે… દરેક ફોટા સાથે એક વાત છે</div><a class="arrow" href="#photo1">↓</a></div></header>
 <section class="intro"><div class="script">Ready che, madam?</div><h2>ચાલ, આપણી યાદો જોઈએ… 📸</h2><p>દરેક ફોટો એક પછી એક આવશે. અને હા, દરેક ફોટા નીચે એક નાની લાઇન છે — વધારે ભાવ ખાવાની નહીં હોં! 😏</p></section>
@@ -153,42 +186,39 @@ html{scroll-snap-type:y proximity;scroll-padding-top:64px}
     cards.forEach(card => card.classList.add('visible'));
   }
 
-  // Play the uploaded Tum Se Hi track at 30% volume.
+  // The welcome gate starts the uploaded Tum Se Hi track at 30% volume.
   const backgroundMusic = document.getElementById('backgroundMusic');
-  let musicOn = false;
+  const musicGate = document.getElementById('musicGate');
+  const startStoryButton = document.getElementById('startStory');
+  const musicGateNote = document.getElementById('musicGateNote');
 
-  async function startMusic() {
-    if (!backgroundMusic) return;
-    try {
+  document.body.style.overflow = 'hidden';
+
+  if (startStoryButton && musicGate && backgroundMusic) {
+    startStoryButton.addEventListener('click', () => {
       backgroundMusic.volume = 0.3;
       backgroundMusic.loop = true;
-      await backgroundMusic.play();
-      musicOn = true;
-      document.removeEventListener('click', startOnFirstInteraction, true);
-      document.removeEventListener('keydown', startOnFirstInteraction, true);
-    } catch (error) {
-      // If autoplay is blocked, keep listening for a visitor's first interaction.
-    }
-  }
+      startStoryButton.disabled = true;
+      startStoryButton.textContent = 'Starting… ❤️';
 
-  function startOnFirstInteraction() {
-    startMusic();
-  }
-
-  if (backgroundMusic) {
-    backgroundMusic.volume = 0.3;
-    backgroundMusic.loop = true;
-
-    // Attempt autoplay immediately. If the browser blocks it, retry directly
-    // inside the first real click/key event, without showing a music button.
-    backgroundMusic.play().then(() => {
-      musicOn = true;
-    }).catch(() => {
-      // The interaction listeners below provide the browser-compliant fallback.
+      // Call play() directly inside the user's tap so browsers allow audio.
+      const playback = backgroundMusic.play();
+      if (playback && typeof playback.then === 'function') {
+        playback.then(() => {
+          musicGate.classList.add('leaving');
+          document.body.style.overflow = '';
+          window.setTimeout(() => musicGate.remove(), 700);
+        }).catch(() => {
+          startStoryButton.disabled = false;
+          startStoryButton.textContent = 'Tap to start our story ❤️';
+          if (musicGateNote) musicGateNote.textContent = 'Music did not start. Please tap once more.';
+        });
+      } else {
+        musicGate.classList.add('leaving');
+        document.body.style.overflow = '';
+        window.setTimeout(() => musicGate.remove(), 700);
+      }
     });
-
-    document.addEventListener('click', startOnFirstInteraction, true);
-    document.addEventListener('keydown', startOnFirstInteraction, true);
   }
 
   function releaseHearts() {
@@ -220,7 +250,6 @@ html{scroll-snap-type:y proximity;scroll-padding-top:64px}
 
   if (yesButton && loveScreen) {
     yesButton.addEventListener('click', () => {
-      startMusic();
       loveScreen.classList.add('open');
       loveScreen.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
