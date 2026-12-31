@@ -162,7 +162,7 @@ html{scroll-snap-type:y proximity;scroll-padding-top:64px}
     if (!backgroundMusic || musicOn || musicStarting) return;
     musicStarting = true;
     try {
-      backgroundMusic.volume = 0.5;
+      backgroundMusic.volume = 0.3;
       backgroundMusic.loop = true;
       await backgroundMusic.play();
       musicOn = true;
@@ -183,7 +183,7 @@ html{scroll-snap-type:y proximity;scroll-padding-top:64px}
   // First try immediately on page load; if blocked, start on the first
   // tap/key interaction anywhere. No visible music button is shown.
   if (backgroundMusic) {
-    backgroundMusic.volume = 0.5;
+    backgroundMusic.volume = 0.3;
     backgroundMusic.loop = true;
     startMusic();
     document.addEventListener('pointerdown', startOnFirstInteraction);
