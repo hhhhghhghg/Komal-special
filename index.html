@@ -94,6 +94,9 @@ html{scroll-snap-type:y proximity;scroll-padding-top:64px}
 </style>
 </head>
 <body>
+<audio id="backgroundMusic" preload="auto" loop playsinline style="display:none" aria-hidden="true">
+  <source src="./Tum%20Se%20Hi%20Lyrcial%20%20Jab%20We%20Met%20%20Kareena%20Kapoor,%20Shahid%20Kapoor%20%20Pritam%20%20Mohit%20Chauhan.mp3" type="audio/mpeg">
+</audio>
 <nav class="top"><div class="logo">K ♡</div><button class="sound" id="soundBtn">♫ <span id="soundLabel">મ્યુઝિક ચાલુ કર</span></button></nav>
 <header class="hero"><div class="halo"></div><div class="hero-inner"><div class="kicker">ફક્ત તારા માટે · ૨૦૨૭</div><h1>એ કોમલ… <span>જરા સાંભળ ને ❤️</span></h1><p>તારા માટે કંઈક બનાવ્યું છે. બહુ લાંબું ભાષણ નથી આપવાનો… બસ આપણી ૯ ગમતી પળો અને વચ્ચે થોડી મારી ફ્લર્ટિંગ 😌</p><div class="scrollhint">ધીમે ધીમે નીચે આવજે… દરેક ફોટા સાથે એક વાત છે</div><a class="arrow" href="#photo1">↓</a></div></header>
 <section class="intro"><div class="script">Ready che, madam?</div><h2>ચાલ, આપણી યાદો જોઈએ… 📸</h2><p>દરેક ફોટો એક પછી એક આવશે. અને હા, દરેક ફોટા નીચે એક નાની લાઇન છે — વધારે ભાવ ખાવાની નહીં હોં! 😏</p></section>
@@ -150,74 +153,34 @@ html{scroll-snap-type:y proximity;scroll-padding-top:64px}
     cards.forEach(card => card.classList.add('visible'));
   }
 
-  // Original romantic instrumental melody. It starts on a visitor's first tap.
-  let audioCtx = null;
-  let musicTimer = null;
-  let musicOn = false;
-  let noteIndex = 0;
-  const melody = [659.25,783.99,880,783.99,698.46,880,987.77,880,659.25,783.99,880,1046.5,987.77,880,783.99,698.46];
-  const chords = [
-    [261.63,329.63,392.00],
-    [220.00,261.63,329.63],
-    [174.61,220.00,261.63],
-    [196.00,246.94,293.66]
-  ];
-
-  function playNote(freq, when, duration, volume = 0.035) {
-    const oscillator = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    const filter = audioCtx.createBiquadFilter();
-    oscillator.type = 'sine';
-    oscillator.frequency.setValueAtTime(freq, when);
-    filter.type = 'lowpass';
-    filter.frequency.value = 1800;
-    gain.gain.setValueAtTime(0.0001, when);
-    gain.gain.exponentialRampToValueAtTime(volume, when + 0.09);
-    gain.gain.setValueAtTime(volume * 0.72, when + Math.min(0.22, duration * 0.45));
-    gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
-    oscillator.connect(filter);
-    filter.connect(gain);
-    gain.connect(audioCtx.destination);
-    oscillator.start(when);
-    oscillator.stop(when + duration + 0.05);
-  }
-
-  function scheduleMusic() {
-    if (!musicOn || !audioCtx) return;
-    const now = audioCtx.currentTime;
-    const step = noteIndex % melody.length;
-    const frequency = melody[step];
-    playNote(frequency, now, 0.82, 0.045);
-    if (step % 4 === 0) {
-      const chord = chords[Math.floor(step / 4) % chords.length];
-      chord.forEach((note, index) => playNote(note, now + index * 0.035, 1.9, 0.009));
-      playNote(chord[0] / 2, now, 1.75, 0.018);
-    }
-    if (step % 4 === 2) playNote(frequency * 1.5, now + 0.08, 0.62, 0.012);
-    noteIndex++;
-    musicTimer = window.setTimeout(scheduleMusic, 620);
-  }
-
+  // Use the visitor-uploaded Tum Se Hi track as the site's continuous soundtrack.
+  const backgroundMusic = document.getElementById('backgroundMusic');
   const soundButton = document.getElementById('soundBtn');
   const soundLabel = document.getElementById('soundLabel');
+  let musicOn = false;
+  let musicStarting = false;
 
   async function startMusic() {
+    if (!backgroundMusic || musicOn || musicStarting) return;
+    musicStarting = true;
     try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') await audioCtx.resume();
-      if (!musicOn) {
-        musicOn = true;
-        if (soundLabel) soundLabel.textContent = 'મ્યુઝિક બંધ કર';
-        scheduleMusic();
-      }
+      backgroundMusic.volume = 0.5;
+      backgroundMusic.loop = true;
+      await backgroundMusic.play();
+      musicOn = true;
+      if (soundLabel) soundLabel.textContent = 'મ્યુઝિક બંધ કર';
     } catch (error) {
-      if (soundLabel) soundLabel.textContent = 'મ્યુઝિક ઉપલબ્ધ નથી';
+      // Browsers can block sound until a real visitor interaction.
+      if (soundLabel) soundLabel.textContent = 'મ્યુઝિક ચાલુ કર';
+    } finally {
+      musicStarting = false;
     }
   }
 
   function stopMusic() {
+    if (!backgroundMusic) return;
+    backgroundMusic.pause();
     musicOn = false;
-    window.clearTimeout(musicTimer);
     if (soundLabel) soundLabel.textContent = 'મ્યુઝિક ચાલુ કર';
   }
 
@@ -228,6 +191,13 @@ html{scroll-snap-type:y proximity;scroll-padding-top:64px}
     });
   }
 
+  // Start on the first visitor interaction anywhere on the page (except
+  // the explicit music toggle). One audio element stays alive under the
+  // flower overlay, so playback is never restarted by the reveal animation.
+  document.addEventListener('click', function startOnFirstVisitTap(event) {
+    if (event.target && event.target.closest && event.target.closest('#soundBtn')) return;
+    startMusic();
+  }, { once: true });
   function releaseHearts() {
     for (let i = 0; i < 30; i++) {
       const petal = document.createElement('span');
