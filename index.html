@@ -150,23 +150,30 @@ html{scroll-snap-type:y proximity;scroll-padding-top:64px}
     cards.forEach(card => card.classList.add('visible'));
   }
 
-  // Original gentle background melody. Audio starts only after the visitor taps.
+  // Original romantic instrumental melody. It starts on a visitor's first tap.
   let audioCtx = null;
   let musicTimer = null;
   let musicOn = false;
   let noteIndex = 0;
-  const melody = [523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,1046.5,880,783.99,659.25,587.33];
+  const melody = [659.25,783.99,880,783.99,698.46,880,987.77,880,659.25,783.99,880,1046.5,987.77,880,783.99,698.46];
+  const chords = [
+    [261.63,329.63,392.00],
+    [220.00,261.63,329.63],
+    [174.61,220.00,261.63],
+    [196.00,246.94,293.66]
+  ];
 
-  function playNote(freq, when, duration, volume = 0.024) {
+  function playNote(freq, when, duration, volume = 0.035) {
     const oscillator = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     const filter = audioCtx.createBiquadFilter();
     oscillator.type = 'sine';
     oscillator.frequency.setValueAtTime(freq, when);
     filter.type = 'lowpass';
-    filter.frequency.value = 1600;
+    filter.frequency.value = 1800;
     gain.gain.setValueAtTime(0.0001, when);
-    gain.gain.exponentialRampToValueAtTime(volume, when + 0.07);
+    gain.gain.exponentialRampToValueAtTime(volume, when + 0.09);
+    gain.gain.setValueAtTime(volume * 0.72, when + Math.min(0.22, duration * 0.45));
     gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
     oscillator.connect(filter);
     filter.connect(gain);
@@ -178,28 +185,46 @@ html{scroll-snap-type:y proximity;scroll-padding-top:64px}
   function scheduleMusic() {
     if (!musicOn || !audioCtx) return;
     const now = audioCtx.currentTime;
-    const frequency = melody[noteIndex % melody.length];
-    playNote(frequency, now, 0.95, 0.024);
-    if (noteIndex % 4 === 0) playNote(frequency / 2, now, 1.6, 0.014);
-    if (noteIndex % 4 === 2) playNote(frequency * 1.5, now + 0.04, 0.7, 0.008);
+    const step = noteIndex % melody.length;
+    const frequency = melody[step];
+    playNote(frequency, now, 0.82, 0.045);
+    if (step % 4 === 0) {
+      const chord = chords[Math.floor(step / 4) % chords.length];
+      chord.forEach((note, index) => playNote(note, now + index * 0.035, 1.9, 0.009));
+      playNote(chord[0] / 2, now, 1.75, 0.018);
+    }
+    if (step % 4 === 2) playNote(frequency * 1.5, now + 0.08, 0.62, 0.012);
     noteIndex++;
-    musicTimer = window.setTimeout(scheduleMusic, 650);
+    musicTimer = window.setTimeout(scheduleMusic, 620);
   }
 
   const soundButton = document.getElementById('soundBtn');
   const soundLabel = document.getElementById('soundLabel');
-  if (soundButton && soundLabel) {
-    soundButton.addEventListener('click', async () => {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') await audioCtx.resume();
-        musicOn = !musicOn;
-        soundLabel.textContent = musicOn ? 'મ્યુઝિક બંધ કર' : 'મ્યુઝિક ચાલુ કર';
-        if (musicOn) scheduleMusic();
-        else window.clearTimeout(musicTimer);
-      } catch (error) {
-        soundLabel.textContent = 'મ્યુઝિક ઉપલબ્ધ નથી';
+
+  async function startMusic() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+      if (!musicOn) {
+        musicOn = true;
+        if (soundLabel) soundLabel.textContent = 'મ્યુઝિક બંધ કર';
+        scheduleMusic();
       }
+    } catch (error) {
+      if (soundLabel) soundLabel.textContent = 'મ્યુઝિક ઉપલબ્ધ નથી';
+    }
+  }
+
+  function stopMusic() {
+    musicOn = false;
+    window.clearTimeout(musicTimer);
+    if (soundLabel) soundLabel.textContent = 'મ્યુઝિક ચાલુ કર';
+  }
+
+  if (soundButton) {
+    soundButton.addEventListener('click', () => {
+      if (musicOn) stopMusic();
+      else startMusic();
     });
   }
 
@@ -232,6 +257,7 @@ html{scroll-snap-type:y proximity;scroll-padding-top:64px}
 
   if (yesButton && loveScreen) {
     yesButton.addEventListener('click', () => {
+      startMusic();
       loveScreen.classList.add('open');
       loveScreen.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
