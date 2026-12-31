@@ -95,7 +95,7 @@ html{scroll-snap-type:y proximity;scroll-padding-top:64px}
 </head>
 <body>
 <audio id="backgroundMusic" autoplay="autoplay" preload="auto" loop playsinline style="display:none" aria-hidden="true">
-  <source src="./Tum%20Se%20Hi%20Lyrcial%20%20Jab%20We%20Met%20%20Kareena%20Kapoor,%20Shahid%20Kapoor%20%20Pritam%20%20Mohit%20Chauhan.mp3" type="audio/mpeg">
+  <source src="./tum-se-hi.mp3" type="audio/mpeg">
 </audio>
 <nav class="top"><div class="logo">K ♡</div></nav>
 <header class="hero"><div class="halo"></div><div class="hero-inner"><div class="kicker">ફક્ત તારા માટે · ૨૦૨૭</div><h1>એ કોમલ… <span>જરા સાંભળ ને ❤️</span></h1><p>તારા માટે કંઈક બનાવ્યું છે. બહુ લાંબું ભાષણ નથી આપવાનો… બસ આપણી ૯ ગમતી પળો અને વચ્ચે થોડી મારી ફ્લર્ટિંગ 😌</p><div class="scrollhint">ધીમે ધીમે નીચે આવજે… દરેક ફોટા સાથે એક વાત છે</div><a class="arrow" href="#photo1">↓</a></div></header>
@@ -153,26 +153,21 @@ html{scroll-snap-type:y proximity;scroll-padding-top:64px}
     cards.forEach(card => card.classList.add('visible'));
   }
 
-  // Play the uploaded Tum Se Hi track automatically at 50% volume.
+  // Play the uploaded Tum Se Hi track at 30% volume.
   const backgroundMusic = document.getElementById('backgroundMusic');
   let musicOn = false;
-  let musicStarting = false;
 
   async function startMusic() {
-    if (!backgroundMusic || musicOn || musicStarting) return;
-    musicStarting = true;
+    if (!backgroundMusic) return;
     try {
       backgroundMusic.volume = 0.3;
       backgroundMusic.loop = true;
       await backgroundMusic.play();
       musicOn = true;
-      document.removeEventListener('pointerdown', startOnFirstInteraction);
-      document.removeEventListener('keydown', startOnFirstInteraction);
-      document.removeEventListener('touchstart', startOnFirstInteraction);
+      document.removeEventListener('click', startOnFirstInteraction, true);
+      document.removeEventListener('keydown', startOnFirstInteraction, true);
     } catch (error) {
-      // Audible autoplay may be blocked until a visitor interacts with the page.
-    } finally {
-      musicStarting = false;
+      // If autoplay is blocked, keep listening for a visitor's first interaction.
     }
   }
 
@@ -180,15 +175,20 @@ html{scroll-snap-type:y proximity;scroll-padding-top:64px}
     startMusic();
   }
 
-  // First try immediately on page load; if blocked, start on the first
-  // tap/key interaction anywhere. No visible music button is shown.
   if (backgroundMusic) {
     backgroundMusic.volume = 0.3;
     backgroundMusic.loop = true;
-    startMusic();
-    document.addEventListener('pointerdown', startOnFirstInteraction);
-    document.addEventListener('keydown', startOnFirstInteraction);
-    document.addEventListener('touchstart', startOnFirstInteraction, { passive: true });
+
+    // Attempt autoplay immediately. If the browser blocks it, retry directly
+    // inside the first real click/key event, without showing a music button.
+    backgroundMusic.play().then(() => {
+      musicOn = true;
+    }).catch(() => {
+      // The interaction listeners below provide the browser-compliant fallback.
+    });
+
+    document.addEventListener('click', startOnFirstInteraction, true);
+    document.addEventListener('keydown', startOnFirstInteraction, true);
   }
 
   function releaseHearts() {
