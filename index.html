@@ -60,6 +60,37 @@ html{scroll-snap-type:y proximity;scroll-padding-top:64px}
  .floaties{display:none}
 }
 @media(prefers-reduced-motion:reduce){.floaties span{animation:none!important;transform:none!important}}
+
+/* Full-screen flower-bloom love reveal */
+.love-screen{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;padding:8vh 7vw;background:#1a0d1b;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s ease,visibility .5s ease}
+.love-screen.open{opacity:1;visibility:visible;pointer-events:auto}
+.love-screen:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#a34d70 0%,#54263f 43%,#1a0d1b 78%);clip-path:circle(0 at 50% 50%);transition:clip-path 1.35s cubic-bezier(.16,.8,.2,1)}
+.love-screen.open:before{clip-path:circle(150vmax at 50% 50%)}
+.bloom{position:absolute;left:50%;top:50%;width:min(112vw,1250px);height:min(112vh,1100px);transform:translate(-50%,-50%);pointer-events:none}
+.bloom-petal{position:absolute;left:50%;top:50%;width:clamp(150px,29vw,365px);height:clamp(210px,44vh,430px);border-radius:56% 56% 48% 48%;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(0) scale(.035);transform-origin:center;background:radial-gradient(ellipse at 50% 72%,#ffe2e6 0%,#f4a5b7 42%,#d76d91 76%,#9e456c 100%);box-shadow:inset 0 5px 28px #fff8,0 12px 48px #160a1840;opacity:0;transition:transform 1.2s cubic-bezier(.16,.8,.2,1),opacity .55s ease}
+.love-screen.open .bloom-petal{opacity:.95;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-34%) scale(1)}
+.bloom-petal:nth-child(2){transition-delay:.05s}
+.bloom-petal:nth-child(3){transition-delay:.1s}
+.bloom-petal:nth-child(4){transition-delay:.15s}
+.bloom-petal:nth-child(5){transition-delay:.2s}
+.bloom-petal:nth-child(6){transition-delay:.25s}
+.bloom-petal:nth-child(7){transition-delay:.3s}
+.bloom-petal:nth-child(8){transition-delay:.35s}
+.bloom-petal:nth-child(9){transition-delay:.4s}
+.bloom-core{position:absolute;left:50%;top:50%;width:clamp(100px,19vw,210px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.05);opacity:0;background:radial-gradient(circle at 35% 30%,#fff1c8,#f4bd87 48%,#cb7b83 100%);box-shadow:0 0 65px #ffe0c877;transition:transform .9s .55s cubic-bezier(.16,.8,.2,1),opacity .5s .5s}
+.love-screen.open .bloom-core{transform:translate(-50%,-50%) scale(1);opacity:1}
+.love-message{position:relative;z-index:2;width:min(760px,100%);text-align:center;padding:34px 22px 28px;border-radius:28px;background:linear-gradient(135deg,#261321b8,#31172bbd);border:1px solid #ffe4ec55;box-shadow:0 22px 85px #10071055;backdrop-filter:blur(8px);opacity:0;transform:translateY(25px) scale(.78);transition:opacity .8s .85s ease,transform .95s .85s cubic-bezier(.16,.8,.2,1)}
+.love-screen.open .love-message{opacity:1;transform:translateY(0) scale(1)}
+.love-message .love-kicker{color:#f6d69b;font-size:.76rem;letter-spacing:.18em;margin-bottom:14px}
+.love-message h2{font:clamp(3.2rem,10vw,7rem)/1.08 'Great Vibes',cursive;color:#ffe2e8;margin:0 0 12px;text-shadow:0 4px 25px #f3a9bf66}
+.love-message .everything{font:600 clamp(1.2rem,3vw,2rem)/1.5 'Noto Serif Gujarati',serif;color:#fff7f4;margin:0 0 18px}
+.love-message .forever{font:500 clamp(1.05rem,2.6vw,1.55rem)/1.9 'Noto Serif Gujarati',serif;color:#f7d9e1;margin:0 auto;max-width:620px}
+.love-message .tiny-hearts{font-size:clamp(1.4rem,4vw,2.2rem);letter-spacing:.3em;margin-top:22px}
+.love-close{position:absolute;z-index:4;right:22px;top:18px;width:46px;height:46px;border:1px solid #ffffff60;border-radius:50%;background:#281424b8;color:#fff;font:300 1.8rem/1 'DM Sans',sans-serif;cursor:pointer}
+.love-close:focus-visible{outline:2px solid #ffe1aa;outline-offset:4px}
+@media(max-width:600px){.love-screen{padding:7vh 5vw}.bloom{width:145vw;height:110vh}.bloom-petal{width:42vw;height:34vh}.love-message{padding:30px 16px 25px;border-radius:22px}.love-close{right:14px;top:14px}}
+@media(prefers-reduced-motion:reduce){.love-screen,.love-screen:before,.bloom-petal,.bloom-core,.love-message{transition:none!important}.love-screen:before{clip-path:circle(150vmax at 50% 50%)}.bloom-petal{opacity:.95;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-34%) scale(1)}.bloom-core{opacity:1;transform:translate(-50%,-50%) scale(1)}.love-message{opacity:1;transform:none}}
+
 </style>
 </head>
 <body>
@@ -80,6 +111,25 @@ html{scroll-snap-type:y proximity;scroll-padding-top:64px}
 </main>
 <section class="last"><div><div class="script">અને છેલ્લે એક વાત…</div><h2>આ વર્ષે પણ મારી સાથે<br><span>આવી જ મસ્તી કરીશ ને?</span></h2><p>વધુ ફોટા, વધુ હાસ્ય, વધુ નાની નાની પાગલપંતી… બસ તું અને હું. હેપ્પી ન્યૂ યર, કોમલ! ❤️</p><div class="buttons"><button type="button" class="btn yes" id="yes">હા રે ગાંડા ❤️</button><button type="button" class="btn maybe" id="maybe">વિચારવું પડશે 😏</button></div><div id="reply"></div></div></section>
 <footer>દિલથી બનાવ્યું · <span>ફક્ત કોમલ માટે ♡</span> · ૨૦૨૭</footer>
+
+<div class="love-screen" id="loveScreen" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="loveTitle">
+  <div class="bloom" aria-hidden="true">
+    <span class="bloom-petal" style="--angle:0deg"></span><span class="bloom-petal" style="--angle:45deg"></span>
+    <span class="bloom-petal" style="--angle:90deg"></span><span class="bloom-petal" style="--angle:135deg"></span>
+    <span class="bloom-petal" style="--angle:180deg"></span><span class="bloom-petal" style="--angle:225deg"></span>
+    <span class="bloom-petal" style="--angle:270deg"></span><span class="bloom-petal" style="--angle:315deg"></span>
+    <span class="bloom-core"></span>
+  </div>
+  <button class="love-close" id="closeLove" type="button" aria-label="Close love message">×</button>
+  <div class="love-message">
+    <div class="love-kicker">ફક્ત તારા માટે, કોમલ ❤️</div>
+    <h2 id="loveTitle">I love you, Komal</h2>
+    <p class="everything">My everything. ❤️</p>
+    <p class="forever">આવતું વર્ષ જ નહીં, આખી જિંદગી તારી જોડે જ રહીશ. 🥹❤️</p>
+    <div class="tiny-hearts" aria-hidden="true">💗 ✨ 💗</div>
+  </div>
+</div>
+
 <script>
 (() => {
   const cards = [...document.querySelectorAll('.photo-card')];
@@ -170,12 +220,29 @@ html{scroll-snap-type:y proximity;scroll-padding-top:64px}
   const maybeButton = document.getElementById('maybe');
   const reply = document.getElementById('reply');
 
-  if (yesButton && reply) {
+  const loveScreen = document.getElementById('loveScreen');
+  const closeLove = document.getElementById('closeLove');
+
+  function closeLoveMessage() {
+    if (!loveScreen) return;
+    loveScreen.classList.remove('open');
+    loveScreen.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  if (yesButton && loveScreen) {
     yesButton.addEventListener('click', () => {
-      reply.textContent = 'બસ, આ જ જવાબની રાહ હતી! હવે આ વર્ષે મસ્તી ડબલ. ❤️';
+      loveScreen.classList.add('open');
+      loveScreen.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
       releaseHearts();
     });
   }
+
+  if (closeLove) closeLove.addEventListener('click', closeLoveMessage);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeLoveMessage();
+  });
 
   if (maybeButton && reply) {
     maybeButton.addEventListener('click', () => {
