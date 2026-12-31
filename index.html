@@ -94,10 +94,10 @@ html{scroll-snap-type:y proximity;scroll-padding-top:64px}
 </style>
 </head>
 <body>
-<audio id="backgroundMusic" preload="auto" loop playsinline style="display:none" aria-hidden="true">
+<audio id="backgroundMusic" autoplay="autoplay" preload="auto" loop playsinline style="display:none" aria-hidden="true">
   <source src="./Tum%20Se%20Hi%20Lyrcial%20%20Jab%20We%20Met%20%20Kareena%20Kapoor,%20Shahid%20Kapoor%20%20Pritam%20%20Mohit%20Chauhan.mp3" type="audio/mpeg">
 </audio>
-<nav class="top"><div class="logo">K ♡</div><button class="sound" id="soundBtn">♫ <span id="soundLabel">મ્યુઝિક ચાલુ કર</span></button></nav>
+<nav class="top"><div class="logo">K ♡</div></nav>
 <header class="hero"><div class="halo"></div><div class="hero-inner"><div class="kicker">ફક્ત તારા માટે · ૨૦૨૭</div><h1>એ કોમલ… <span>જરા સાંભળ ને ❤️</span></h1><p>તારા માટે કંઈક બનાવ્યું છે. બહુ લાંબું ભાષણ નથી આપવાનો… બસ આપણી ૯ ગમતી પળો અને વચ્ચે થોડી મારી ફ્લર્ટિંગ 😌</p><div class="scrollhint">ધીમે ધીમે નીચે આવજે… દરેક ફોટા સાથે એક વાત છે</div><a class="arrow" href="#photo1">↓</a></div></header>
 <section class="intro"><div class="script">Ready che, madam?</div><h2>ચાલ, આપણી યાદો જોઈએ… 📸</h2><p>દરેક ફોટો એક પછી એક આવશે. અને હા, દરેક ફોટા નીચે એક નાની લાઇન છે — વધારે ભાવ ખાવાની નહીં હોં! 😏</p></section>
 <div class="progress"><div class="bar" id="bar"></div></div>
@@ -153,10 +153,8 @@ html{scroll-snap-type:y proximity;scroll-padding-top:64px}
     cards.forEach(card => card.classList.add('visible'));
   }
 
-  // Use the visitor-uploaded Tum Se Hi track as the site's continuous soundtrack.
+  // Play the uploaded Tum Se Hi track automatically at 50% volume.
   const backgroundMusic = document.getElementById('backgroundMusic');
-  const soundButton = document.getElementById('soundBtn');
-  const soundLabel = document.getElementById('soundLabel');
   let musicOn = false;
   let musicStarting = false;
 
@@ -168,36 +166,31 @@ html{scroll-snap-type:y proximity;scroll-padding-top:64px}
       backgroundMusic.loop = true;
       await backgroundMusic.play();
       musicOn = true;
-      if (soundLabel) soundLabel.textContent = 'મ્યુઝિક બંધ કર';
+      document.removeEventListener('pointerdown', startOnFirstInteraction);
+      document.removeEventListener('keydown', startOnFirstInteraction);
+      document.removeEventListener('touchstart', startOnFirstInteraction);
     } catch (error) {
-      // Browsers can block sound until a real visitor interaction.
-      if (soundLabel) soundLabel.textContent = 'મ્યુઝિક ચાલુ કર';
+      // Audible autoplay may be blocked until a visitor interacts with the page.
     } finally {
       musicStarting = false;
     }
   }
 
-  function stopMusic() {
-    if (!backgroundMusic) return;
-    backgroundMusic.pause();
-    musicOn = false;
-    if (soundLabel) soundLabel.textContent = 'મ્યુઝિક ચાલુ કર';
-  }
-
-  if (soundButton) {
-    soundButton.addEventListener('click', () => {
-      if (musicOn) stopMusic();
-      else startMusic();
-    });
-  }
-
-  // Start on the first visitor interaction anywhere on the page (except
-  // the explicit music toggle). One audio element stays alive under the
-  // flower overlay, so playback is never restarted by the reveal animation.
-  document.addEventListener('click', function startOnFirstVisitTap(event) {
-    if (event.target && event.target.closest && event.target.closest('#soundBtn')) return;
+  function startOnFirstInteraction() {
     startMusic();
-  }, { once: true });
+  }
+
+  // First try immediately on page load; if blocked, start on the first
+  // tap/key interaction anywhere. No visible music button is shown.
+  if (backgroundMusic) {
+    backgroundMusic.volume = 0.5;
+    backgroundMusic.loop = true;
+    startMusic();
+    document.addEventListener('pointerdown', startOnFirstInteraction);
+    document.addEventListener('keydown', startOnFirstInteraction);
+    document.addEventListener('touchstart', startOnFirstInteraction, { passive: true });
+  }
+
   function releaseHearts() {
     for (let i = 0; i < 30; i++) {
       const petal = document.createElement('span');
